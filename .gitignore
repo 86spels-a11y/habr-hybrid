@@ -1,0 +1,29 @@
+# Базы и кэш
+habr_knowledge.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Логи
+*.log
+
+# Бэкапы
+*.bak
+*.bak.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Секреты
+.env
+
+# Данные
+seen_ids.json
+
+# Прочее
+.DS_Store
+ranked_articles.json
