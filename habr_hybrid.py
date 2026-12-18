@@ -58,7 +58,7 @@ def summarize(text: str) -> str:
     import os
     AUTH_KEY = os.getenv("GIGACHAT_AUTH_KEY", "")
     SCOPE = "GIGACHAT_API_PERS"
-    MODEL = "GigaChat-2"   # или GigaChat-2-Pro / GigaChat-3-Pro
+    MODEL = "GigaChat-2-Pro"   # или GigaChat-2-Pro / GigaChat-3-Pro
 
     if not hasattr(summarize, "_token") or time.time() > getattr(summarize, "_exp", 0):
         r = requests.post(
@@ -80,9 +80,9 @@ def summarize(text: str) -> str:
         "https://api.giga.chat/v1/chat/completions",
         headers={"Authorization": f"Bearer {summarize._token}", "Content-Type": "application/json"},
         json={
-            "model": MODEL,
+            "model": MODEL, "temperature": 0.3,
             "messages": [
-                {"role": "system", "content": "Ты — технический аналитик. Сделай краткое резюме статьи на русском (3-5 предложений). Выдели главную мысль."},
+                {"role": "system", "content": "Ты — технический аналитик. Преврати статью в пошаговую инструкцию на русском. Формат: Шаг 1: <действие>; ...; Результат: <что получится>. Требования: 3–5 шагов, конкретные глаголы; назови имя файла/формат/инструмент, если есть; готовые промпты — в кавычках; без «статья рассказывает»; в конце — строка «Результат:». Не обрывай последний шаг."},
                 {"role": "user", "content": (text or "")[:4000]},
             ],
         },
