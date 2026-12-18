@@ -12,7 +12,12 @@ from pathlib import Path
 from habraloader import HabrParser
 from sqfox import SQFox, SchemaState
 
-RSS_URL = "https://habr.com/ru/rss/all/?limit=100"
+RSS_URLS = [
+    "https://habr.com/ru/rss/best/weekly/?fl=ru&limit=100",
+    "https://habr.com/ru/rss/best/monthly/?fl=ru&limit=100",
+    "https://habr.com/ru/rss/hubs/artificial_intelligence/articles/?fl=ru&limit=100",
+    "https://habr.com/ru/rss/all/?fl=ru&limit=100",  # fallback: все подряд
+]
 OLLAMA_URL = "http://localhost:11434/api/generate"
 OLLAMA_MODEL = "qwen2.5:1.5b"
 EMBED_MODEL = "nomic-embed-text"
@@ -97,13 +102,14 @@ def save_seen(seen: set):
 def main():
     seen = load_seen()
     parser = HabrParser()
-    feed = feedparser.parse(RSS_URL)
-
     new_count = 0
     db = SQFox(DB_PATH)
     db.start()
     db.ensure_schema(target=SchemaState.SEARCHABLE)
     try:
+      for rss_url in RSS_URLS:
+        print(f"\n📡 {rss_url}")
+        feed = feedparser.parse(rss_url)
         for entry in feed.entries:
             link = entry.link.split("?")[0].rstrip("/")
             try:
